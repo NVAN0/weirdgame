@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>wird bird</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Canvas full screen -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD di atas layar -->
+    <div class="hud">
+      <div class="hud-left">Score: <span id="score">0</span></div>
+      <div class="hud-center">
+        <span id="livesDisplay" class="hud-lives">&#10084; x0</span>
+      </div>
+      <div class="hud-right">
+        <span id="status-badge" class="badge">READY</span>
+      </div>
+    </div>
+
+    <!-- Pesan di bawah layar -->
+    <div id="message" class="message"></div>
+
+    <!-- Menu Start -->
+    <div id="startScreen" class="start-screen">
+      <div class="start-card">
+        <div class="mascot-ring">
+          <img
+            src="assets/images/cat.png"
+            alt="Maskot kucing"
+            class="mascot-img"
+          />
+        </div>
+
+        <h1 class="start-title">GF NVAN<span>INGIT</span></h1>
+        <p class="start-subtitle">gws ya sayang love u</p>
+
+        <button id="startButton" class="start-button" type="button">
+          <svg
+            class="start-button-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path d="M6 4L19 12L6 20V4Z" fill="currentColor" />
+          </svg>
+          MULAI
+        </button>
+
+        <div class="start-hints">
+          <span class="hint-chip"><kbd>SPASI</kbd></span>
+          <span class="hint-chip">Klik</span>
+          <span class="hint-chip">Tap</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- audio origin player -->
+    <audio
+      id="flapSound"
+      src="assets/sound/flapsound.wav"
+      preload="auto"
+    ></audio>
+    <audio
+      id="scoreSound"
+      src="assets/sound/scoresound.wav"
+      preload="auto"
+    ></audio>
+    <audio id="hitSound" src="assets/sound/hitsound.wav" preload="auto"></audio>
+    <!-- sound misile -->
+    <audio
+      id="missileSound"
+      src="assets/sound/rudalterbang.wav"
+      preload="auto"
+    ></audio>
+    <!-- Suara benturan KHUSUS ) -->
+    <audio
+      id="missileHitSound"
+      src="assets/sound/hitmisile.wav"
+      preload="auto"
+    ></audio>
+
+    <!-- Soundtrack latar. -->
+    <audio
+      id="pipeMusic"
+      src="assets/backsound/pipebacksound.mp3"
+      preload="auto"
+      loop
+    ></audio>
+    <audio
+      id="missileMusic"
+      src="assets/backsound/misilebacksound.mp3"
+      preload="auto"
+      loop
+    ></audio>
+
+    <!-- asset/Video rudal  -->
+    <video
+      id="missileVideo"
+      src="assets/video/misil_animation.mp4"
+      muted
+      loop
+      playsinline
+      preload="auto"
+      style="display: none"
+    ></video>
+
+    <script src="game.js"></script>
+  </body>
+</html>
