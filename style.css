@@ -1,0 +1,371 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh; /* pakai dynamic viewport height biar gak lompat2 pas address bar hp muncul/hilang */
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* tidak ada scrollbar */
+  position: fixed; /* cegah rubber-band scroll di iOS Safari */
+  overscroll-behavior: none; /* cegah pull-to-refresh */
+  touch-action: none; /* cegah pinch-zoom & pan bawaan browser */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* cegah menu "save image" pas long-press di gambar */
+  -webkit-tap-highlight-color: transparent; /* hilangkan kotak abu2 pas tap di Android/iOS */
+}
+
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  background: radial-gradient(
+    circle at top,
+    #8fd3ff 0%,
+    #2b5876 45%,
+    #0f172a 100%
+  );
+  color: #f9fafb;
+}
+
+/* Canvas benar-benar menutupi viewport */
+#gameCanvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border: none;
+  touch-action: none; /* input tap langsung ditangani JS, jangan discroll/dizoom browser */
+  background: linear-gradient(to bottom, #87ceeb 0%, #b3f0ff 40%, #98fb98 100%);
+}
+
+/* HUD */
+
+.hud {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  padding: 0 calc(18px + env(safe-area-inset-left)) 0 18px;
+  padding-right: calc(18px + env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none; /* supaya klik tetap ke canvas */
+}
+
+.hud-left {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.6);
+  font-weight: 700;
+  font-size: 14px;
+  pointer-events: auto;
+}
+
+.hud-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hud-lives {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  pointer-events: auto;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hud-lives.gained {
+  animation: lives-pop 0.4s ease;
+}
+
+@keyframes lives-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+    box-shadow: 0 0 14px rgba(248, 113, 113, 0.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
+  font-family: "Press Start 2P", system-ui, sans-serif;
+  pointer-events: auto;
+}
+
+.badge.badge-warning {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.7);
+}
+
+.badge.badge-danger {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+}
+
+/* Pesan bawah */
+
+.message {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  font-size: 13px;
+  color: #e5e7eb;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px dashed rgba(148, 163, 184, 0.7);
+  pointer-events: none;
+}
+
+.message:empty {
+  display: none;
+}
+
+/* ==================== MENU START ==================== */
+
+.start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(15, 23, 42, 0.35) 0%,
+    rgba(15, 23, 42, 0.72) 70%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s ease;
+}
+
+.start-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.start-card {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 34px 28px 28px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  animation: card-rise 0.5s ease;
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.mascot-ring {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  padding: 5px;
+  border: 2px dashed rgba(94, 234, 212, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: mascot-float 3s ease-in-out infinite;
+}
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.mascot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.start-title {
+  font-family: "Press Start 2P", system-ui, sans-serif;
+  font-size: clamp(17px, 4.6vw, 24px);
+  line-height: 1.5;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.start-title span {
+  display: block;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #ffd166, #fb8500);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.start-subtitle {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  max-width: 270px;
+}
+
+.start-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: "Press Start 2P", system-ui, sans-serif;
+  font-size: 14px;
+  color: #3b1d00;
+  background: linear-gradient(135deg, #ffd166, #fb8500);
+  border: none;
+  padding: 16px 30px;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 6px;
+  min-height: 44px; /* target sentuh nyaman buat jari */
+  touch-action: manipulation; /* langsung respons, gak nunggu 300ms cek double-tap */
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 8px 0 #c2570a,
+    0 14px 24px rgba(251, 133, 0, 0.45);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  animation: button-pulse 2.4s ease-in-out infinite;
+}
+
+.start-button:hover {
+  transform: translateY(-2px);
+}
+
+.start-button:active {
+  transform: translateY(6px);
+  box-shadow:
+    0 2px 0 #c2570a,
+    0 6px 14px rgba(251, 133, 0, 0.35);
+  animation: none;
+}
+
+.start-button-icon {
+  width: 15px;
+  height: 15px;
+  color: #3b1d00;
+}
+
+@keyframes button-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 0 #c2570a,
+      0 14px 24px rgba(251, 133, 0, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 8px 0 #c2570a,
+      0 16px 34px rgba(251, 133, 0, 0.7);
+  }
+}
+
+.start-hints {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.hint-chip {
+  font-size: 11px;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.hint-chip kbd {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+@media (max-width: 380px) {
+  .start-card {
+    padding: 26px 20px 22px;
+  }
+
+  .start-button {
+    padding: 14px 24px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-card,
+  .mascot-ring,
+  .start-button {
+    animation: none !important;
+  }
+}
+/* ==================== END MENU START ==================== */
